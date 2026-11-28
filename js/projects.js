@@ -55,7 +55,7 @@ const PROJECTS = [
     tags: ["TypeScript", "React", "Tailwind", "Web"],
     image: "assets/images/pocketwise.jpg",
     imageAlt: "Screenshot of the Pocketwise landing page: \"Know exactly what you can spend this week.\" beside a phone showing a weekly budget",
-    liveUrl: "https://iliasadeghi.github.io/pocketwise-landing/",
+    liveUrl: "https://pocketwise-landing-rouge.vercel.app",
     codeUrl: "https://github.com/iliasadeghi/pocketwise-landing",
     featured: false
   }
