@@ -43,7 +43,7 @@ Open `js/projects.js` and add an object to the `PROJECTS` array:
 
 1. Put the image in `assets/images/` (PNG, JPG, WebP or SVG).
 2. Save and refresh. Cards, filter chips and the modal update on their own.
-3. To make a different project the big "Featured" card, set its `featured` to `true` and the others to `false`.
+3. To make a different project the "Featured" card, set its `featured` to `true` and the others to `false`. The featured card only spans two columns when that fills every row with no gaps (for example 5 or 8 projects on a wide screen); otherwise it keeps a normal size with the badge and an accent border.
 
 If an image path is wrong, the card shows a coloured placeholder with the project's initial instead of a broken image.
 
@@ -68,7 +68,7 @@ The boy in the nav, hero, About and Contact sections is one inline SVG drawn onc
 Search the project for `TODO` to find everything to personalise:
 
 - Social links: `index.html`, Contact section (GitHub points to github.com/iliasadeghi and LinkedIn to linkedin.com/in/ilia-sadeghi)
-- Bio and quick facts: `index.html`, About section (the "live projects" number updates itself from `js/projects.js`)
+- Bio and quick facts: `index.html`, About section (the "projects shipped" number updates itself from `js/projects.js`)
 - Skills: `index.html`, Skills section. Six category cards (Languages, Frontend, Backend, AI & Machine Learning, Hardware & Embedded, Tools & Workflow); edit the `<li>` items in each card's list, or copy a whole `<li class="reveal">` card to add a category
 - Education: `index.html`, Education section. The degree card and the "Focus areas" list; copy the `<article class="edu-card">` block to add another school or certificate
 - Canonical URL and social preview image (`og:image`, `twitter:image`): set to the main address `https://ilia-sadeghi.vercel.app/` in the `<head>` of `index.html` (the GitHub Pages copy points search engines there too); change them if you move to another address. The preview image is `assets/images/og-image.png` (1200x630)

@@ -274,9 +274,18 @@
     chips.forEach(function (c) { c.node.setAttribute('aria-pressed', String(c.tag === tag)); });
 
     var visible = 0;
+    var featuredVisible = false;
     cards.forEach(function (c) {
-      if (projectMatches(c.project)) { visible++; showCard(c.li); } else { hideCard(c.li); }
+      if (projectMatches(c.project)) {
+        visible++;
+        if (c.project.featured) featuredVisible = true;
+        showCard(c.li);
+      } else { hideCard(c.li); }
     });
+
+    // A wide featured card takes two cells. Only make it wide when that fills every row exactly.
+    grid.classList.toggle('wide-2', featuredVisible && (visible + 1) % 2 === 0);
+    grid.classList.toggle('wide-3', featuredVisible && (visible + 1) % 3 === 0);
 
     emptyState.hidden = visible !== 0;
     grid.hidden = visible === 0;

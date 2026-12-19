@@ -597,22 +597,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 640px) {
   :root { --gutter: 1.5rem; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
-  .grid > li.is-featured { grid-column: span 2; }
-  .grid > li.is-featured .card { flex-direction: row; }
-  .grid > li.is-featured .card__media { flex: 1 1 50%; aspect-ratio: auto; min-height: 15rem; }
-  .grid > li.is-featured .card__body { flex: 1 1 50%; justify-content: center; padding: var(--space-6); }
-  .grid > li.is-featured .card__body h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); }
+}
+
+/*
+ * The featured card goes wide only when that fills every row with no gaps.
+ * js/main.js counts the visible cards and adds .wide-2 (2 columns) or .wide-3 (3 columns) to the grid.
+ */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .grid.wide-2 > li.is-featured { grid-column: span 2; }
+  .grid.wide-2 > li.is-featured .card { flex-direction: row; }
+  .grid.wide-2 > li.is-featured .card__media { flex: 1 1 50%; aspect-ratio: auto; min-height: 15rem; }
+  .grid.wide-2 > li.is-featured .card__body { flex: 1 1 50%; justify-content: center; padding: var(--space-6); }
+  .grid.wide-2 > li.is-featured .card__body h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); }
 }
 
 @media (min-width: 1024px) {
   :root { --gutter: 2rem; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
-  /* With three projects or fewer, show one even row; the wide featured card returns automatically from the 4th project */
-  .grid:not(:has(> li:nth-of-type(4))) > li.is-featured { grid-column: auto; }
-  .grid:not(:has(> li:nth-of-type(4))) > li.is-featured .card { flex-direction: column; }
-  .grid:not(:has(> li:nth-of-type(4))) > li.is-featured .card__media { flex: none; aspect-ratio: 16 / 10; min-height: 0; }
-  .grid:not(:has(> li:nth-of-type(4))) > li.is-featured .card__body { flex: 1; justify-content: flex-start; padding: var(--space-5); }
-  .grid:not(:has(> li:nth-of-type(4))) > li.is-featured .card__body h3 { font-size: var(--fs-h3); }
+  .grid.wide-3 > li.is-featured { grid-column: span 2; }
+  .grid.wide-3 > li.is-featured .card { flex-direction: row; }
+  .grid.wide-3 > li.is-featured .card__media { flex: 1 1 50%; aspect-ratio: auto; min-height: 15rem; }
+  .grid.wide-3 > li.is-featured .card__body { flex: 1 1 50%; justify-content: center; padding: var(--space-6); }
+  .grid.wide-3 > li.is-featured .card__body h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); }
 }
 /* subtle accent border marks the featured project at every size */
 .grid > li.is-featured .card { border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border)); }

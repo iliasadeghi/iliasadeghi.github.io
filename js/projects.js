@@ -58,5 +58,47 @@ const PROJECTS = [
     liveUrl: "https://pocketwise-landing-rouge.vercel.app",
     codeUrl: "https://github.com/iliasadeghi/pocketwise-landing",
     featured: false
+  },
+  {
+    // Real project: https://github.com/iliasadeghi/MatrixSteps
+    title: "MatrixSteps",
+    description:
+      "A step-by-step linear algebra solver that explains every row operation the way a tutor would, using exact fractions instead of rounded decimals.",
+    longDescription:
+      "Enter a matrix, pick an operation and MatrixSteps shows every step with a short explanation: row reduction to REF and RREF (including augmented systems with a one, infinitely many or no solution verdict), determinants, eigenvalues and eigenvectors with a diagonalizability check, inverses, rank with bases for Col A and Row A, and null spaces. All arithmetic is exact.\n\nBuilt with Python, FastAPI and SymPy, with a plain HTML, CSS and JavaScript front end that renders the maths with KaTeX. A pytest suite checks every answer against SymPy and NumPy, and it ships as a Windows .exe built with PyInstaller.",
+    tags: ["Python", "FastAPI", "Web"],
+    image: "assets/images/matrixsteps.jpg",
+    imagePosition: "left top",
+    imageAlt: "Screenshot of MatrixSteps: a 3 by 4 augmented matrix entered for Gauss-Jordan row reduction, with the Answer panel below",
+    codeUrl: "https://github.com/iliasadeghi/MatrixSteps",
+    featured: false
+  },
+  {
+    // Real project: https://github.com/iliasadeghi/UnitConverter
+    title: "Unit Converter",
+    description:
+      "A desktop unit converter for Windows covering 13 categories, including live currency rates, with history, favourites and light and dark themes.",
+    longDescription:
+      "Converts length, mass, temperature, volume, area, speed, time, digital storage, energy, pressure, angle, fuel economy and currency. Exchange rates download in the background and are cached, so it keeps working offline. It has a dashboard with Quick Convert and statistics, a searchable history with CSV export, one-click favourites, and settings for theme, accent colour, scaling and number formatting.\n\nBuilt with Python and CustomTkinter. The conversion logic is kept apart from the UI and covered by pytest, and a build script runs the tests before packaging a single-file .exe with PyInstaller.",
+    tags: ["Python", "Desktop"],
+    image: "assets/images/unit-converter.jpg",
+    imagePosition: "left top",
+    imageAlt: "Screenshot of the Unit Converter dashboard: a Quick Convert card turning 1 metre into 3.2808 feet, beside category cards",
+    codeUrl: "https://github.com/iliasadeghi/UnitConverter",
+    featured: false
+  },
+  {
+    // Real project: https://github.com/iliasadeghi/spin-wheel
+    title: "Spin Wheel",
+    description:
+      "A random name picker for Windows with a smooth animated wheel, saved lists, spin history and a dashboard of winners.",
+    longDescription:
+      "Spin with the button, by clicking the centre of the wheel or with the Space bar. The winner pops up with confetti and the option to remove them, keep them or spin again. Names live in multiple saved lists that can be imported and exported, every spin is recorded with search and CSV export, and the dashboard charts wins per name.\n\nBuilt with Python and CustomTkinter, with an anti-aliased wheel, eased spin animation and generated sound effects. Settings cover theme, accent colour, six wheel palettes, spin duration and after-win behaviour, and it ships as a Windows .exe built with PyInstaller.",
+    tags: ["Python", "Desktop"],
+    image: "assets/images/spin-wheel.jpg",
+    imagePosition: "left center",
+    imageAlt: "Screenshot of Spin Wheel in dark mode: a colourful wheel of eight names beside the active list and a Spin button",
+    codeUrl: "https://github.com/iliasadeghi/spin-wheel",
+    featured: false
   }
 ];
