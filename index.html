@@ -145,63 +145,87 @@
           </div>
         </div>
 
-        <!-- Hero illustration. TODO: replace with your own artwork or photo if you prefer. -->
-        <div class="hero__art">
-          <svg viewBox="0 0 560 520" role="img" aria-labelledby="hero-art-title">
-            <title id="hero-art-title">Illustration of a smiling boy in a hoodie coding on a laptop, surrounded by floating code, neural network and Python badges</title>
-            <circle class="art-blob" cx="280" cy="280" r="205"/>
-            <circle class="art-ring" cx="280" cy="280" r="244" fill="none" stroke-dasharray="3 9" stroke-linecap="round"/>
+        <!--
+          Hero illustration as a 3D scene. Every layer is a full-size SVG in the same 560x520 coordinate space,
+          pushed forward or back with --z (depth) and shrunk with --k so that, at rest, it looks like one flat picture.
+          js/main.js tilts the whole scene toward the mouse (and sways it gently when idle), which reveals the depth.
+          TODO: replace with your own artwork or photo if you prefer.
+        -->
+        <div class="hero__art" role="img" aria-label="3D illustration of a smiling boy in a hoodie coding on a laptop, surrounded by floating code, neural network and Python badges">
+          <div class="hero__stage" aria-hidden="true">
+            <div class="scene" id="hero-scene">
+              <svg class="layer layer--blob" viewBox="0 0 560 520"><circle class="art-blob" cx="280" cy="280" r="205"/></svg>
 
-            <!-- character + laptop -->
-            <use href="#boy-bust" x="150" y="112" width="260" height="282"/>
-            <rect class="art-laptop" x="152" y="352" width="256" height="128" rx="14"/>
-            <circle cx="280" cy="416" r="14" class="art-laptop-logo"/>
-            <rect class="art-laptop-base" x="112" y="478" width="336" height="14" rx="7"/>
+              <!-- orbit: a tilted ring with dots that pass behind the character and in front of the laptop -->
+              <div class="orbit">
+                <span class="orbit__dot orbit__dot--a"></span>
+                <span class="orbit__dot orbit__dot--b"></span>
+                <span class="orbit__dot orbit__dot--c"></span>
+              </div>
 
-            <!-- floating code card -->
-            <g class="float float--a">
-              <rect class="art-card" x="14" y="70" width="168" height="104" rx="16"/>
-              <circle cx="34" cy="90" r="4.5" fill="#f87171"/><circle cx="50" cy="90" r="4.5" fill="#fbbf24"/><circle cx="66" cy="90" r="4.5" fill="#34d399"/>
-              <rect class="art-code-accent" x="30" y="110" width="30" height="8" rx="4"/>
-              <rect class="art-code-line" x="68" y="110" width="76" height="8" rx="4"/>
-              <rect class="art-code-line" x="44" y="130" width="96" height="8" rx="4"/>
-              <rect class="art-code-accent" x="30" y="150" width="54" height="8" rx="4"/>
-            </g>
+              <!-- character + laptop -->
+              <svg class="layer layer--boy" viewBox="0 0 560 520"><use href="#boy-bust" x="150" y="112" width="260" height="282"/></svg>
+              <svg class="layer layer--lid" viewBox="0 0 560 520">
+                <rect class="art-laptop" x="152" y="352" width="256" height="128" rx="14"/>
+                <circle cx="280" cy="416" r="14" class="art-laptop-logo"/>
+              </svg>
+              <svg class="layer layer--base" viewBox="0 0 560 520"><rect class="art-laptop-base" x="112" y="478" width="336" height="14" rx="7"/></svg>
 
-            <!-- floating neural net card -->
-            <g class="float float--b">
-              <rect class="art-card" x="394" y="48" width="152" height="116" rx="16"/>
-              <g class="art-net-lines" stroke-width="2">
-                <path d="M424 80 L470 74 M424 80 L470 106 M424 112 L470 74 M424 112 L470 106 M424 144 L470 106 M424 144 L470 138 M424 112 L470 138 M470 74 L516 106 M470 106 L516 106 M470 138 L516 106"/>
-              </g>
-              <g class="art-net-nodes">
-                <circle cx="424" cy="80" r="8"/><circle cx="424" cy="112" r="8"/><circle cx="424" cy="144" r="8"/>
-                <circle cx="470" cy="74" r="8"/><circle cx="470" cy="106" r="8"/><circle cx="470" cy="138" r="8"/>
-                <circle cx="516" cy="106" r="10" class="art-net-out"/>
-              </g>
-            </g>
+              <!-- floating code card -->
+              <svg class="layer layer--card layer--code" viewBox="0 0 560 520">
+                <rect class="art-card" x="14" y="70" width="168" height="104" rx="16"/>
+                <circle cx="34" cy="90" r="4.5" fill="#f87171"/><circle cx="50" cy="90" r="4.5" fill="#fbbf24"/><circle cx="66" cy="90" r="4.5" fill="#34d399"/>
+                <rect class="art-code-accent art-type art-type--1" x="30" y="110" width="30" height="8" rx="4"/>
+                <rect class="art-code-line art-type art-type--2" x="68" y="110" width="76" height="8" rx="4"/>
+                <rect class="art-code-line art-type art-type--3" x="44" y="130" width="96" height="8" rx="4"/>
+                <rect class="art-code-accent art-type art-type--4" x="30" y="150" width="54" height="8" rx="4"/>
+              </svg>
 
-            <!-- floating badges -->
-            <g class="float float--c">
-              <rect class="art-card" x="408" y="236" width="128" height="38" rx="19"/>
-              <circle class="art-dot-green" cx="430" cy="255" r="5"/>
-              <text class="art-text" x="444" y="260">Python</text>
-            </g>
-            <g class="float float--d">
-              <rect class="art-card" x="6" y="262" width="172" height="38" rx="19"/>
-              <circle class="art-dot-accent" cx="30" cy="281" r="5"/>
-              <text class="art-text" x="44" y="286">CompE &middot; York U</text>
-            </g>
-            <g class="float float--b">
-              <circle class="art-chip" cx="70" cy="392" r="30"/>
-              <g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none">
-                <rect x="58" y="380" width="24" height="24" rx="4"/>
-                <path d="M64 372v8M76 372v8M64 404v8M76 404v8M50 386h8M50 398h8M82 386h8M82 398h8"/>
-              </g>
-            </g>
-            <g class="art-sparkle"><path d="M510 330l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/></g>
-            <g class="art-sparkle art-sparkle--s"><path d="M200 36l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>
-          </svg>
+              <!-- floating neural net card: a signal pulses through the network -->
+              <svg class="layer layer--card layer--net" viewBox="0 0 560 520">
+                <rect class="art-card" x="394" y="48" width="152" height="116" rx="16"/>
+                <g class="art-net-lines" stroke-width="2">
+                  <path d="M424 80 L470 74 M424 80 L470 106 M424 112 L470 74 M424 112 L470 106 M424 144 L470 106 M424 144 L470 138 M424 112 L470 138 M470 74 L516 106 M470 106 L516 106 M470 138 L516 106"/>
+                </g>
+                <g class="art-net-nodes">
+                  <circle class="net-l1" cx="424" cy="80" r="8"/><circle class="net-l1" cx="424" cy="112" r="8"/><circle class="net-l1" cx="424" cy="144" r="8"/>
+                  <circle class="net-l2" cx="470" cy="74" r="8"/><circle class="net-l2" cx="470" cy="106" r="8"/><circle class="net-l2" cx="470" cy="138" r="8"/>
+                  <circle cx="516" cy="106" r="10" class="art-net-out net-l3"/>
+                </g>
+              </svg>
+
+              <!-- floating badges -->
+              <svg class="layer layer--card layer--python" viewBox="0 0 560 520">
+                <rect class="art-card" x="408" y="236" width="128" height="38" rx="19"/>
+                <circle class="art-dot-green" cx="430" cy="255" r="5"/>
+                <text class="art-text" x="444" y="260">Python</text>
+              </svg>
+              <svg class="layer layer--card layer--school" viewBox="0 0 560 520">
+                <rect class="art-card" x="6" y="262" width="172" height="38" rx="19"/>
+                <circle class="art-dot-accent" cx="30" cy="281" r="5"/>
+                <text class="art-text" x="44" y="286">CompE &middot; York U</text>
+              </svg>
+
+              <!-- spinning 3D chip coin -->
+              <div class="layer layer--coin">
+                <div class="coin">
+                  <span class="coin__edge" style="--i:-3"></span><span class="coin__edge" style="--i:-2"></span>
+                  <span class="coin__edge" style="--i:-1"></span><span class="coin__edge" style="--i:0"></span>
+                  <span class="coin__edge" style="--i:1"></span><span class="coin__edge" style="--i:2"></span>
+                  <span class="coin__edge" style="--i:3"></span>
+                  <span class="coin__face coin__face--front">
+                    <svg viewBox="0 0 60 60"><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><rect x="18" y="18" width="24" height="24" rx="4"/><path d="M24 10v8M36 10v8M24 42v8M36 42v8M10 24h8M10 36h8M42 24h8M42 36h8"/></g></svg>
+                  </span>
+                  <span class="coin__face coin__face--back">
+                    <svg viewBox="0 0 60 60"><path d="M22 20 L12 30 L22 40 M38 20 L48 30 L38 40 M33 16 L27 44" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                  </span>
+                </div>
+              </div>
+
+              <svg class="layer layer--spark-a" viewBox="0 0 560 520"><g class="art-sparkle"><path d="M510 330l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/></g></svg>
+              <svg class="layer layer--spark-b" viewBox="0 0 560 520"><g class="art-sparkle art-sparkle--s"><path d="M200 36l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g></svg>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -217,9 +241,14 @@
         <div class="filters reveal" role="group" aria-label="Filter projects by technology" id="filters"></div>
         <p class="visually-hidden" id="filter-status" role="status" aria-live="polite"></p>
 
-        <ul class="grid" id="project-grid">
+        <ul class="grid is-collapsed" id="project-grid">
           <noscript><li class="empty">Projects need JavaScript to display. See the GitHub profile linked below instead.</li></noscript>
         </ul>
+
+        <!-- phones only: the list starts with 3 projects; this reveals the rest -->
+        <div class="show-more" id="show-more-wrap" hidden>
+          <button class="btn btn--ghost" type="button" id="show-more" aria-controls="project-grid">Show all projects</button>
+        </div>
 
         <div class="empty" id="empty-state" hidden>
           <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8.5 11h5"/></svg>
@@ -236,7 +265,7 @@
         <!-- Portrait. TODO: replace the illustration with your own photo: <img src="assets/images/me.jpg" alt="Ilia Sadeghi" width="400" height="440"> -->
         <figure class="portrait reveal">
           <svg viewBox="0 0 400 440" role="img" aria-labelledby="portrait-title">
-            <title id="portrait-title">Illustration of Ilia, a smiling young man with glasses in a navy hoodie</title>
+            <title id="portrait-title">Illustration of Ilia at his desk, smiling beside a monitor full of code, with a coffee mug and a plant</title>
             <defs>
               <linearGradient id="portrait-bg" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#2563eb"/>
@@ -244,14 +273,50 @@
               </linearGradient>
             </defs>
             <rect width="400" height="440" fill="url(#portrait-bg)"/>
-            <circle cx="330" cy="70" r="120" fill="#fff" fill-opacity=".1"/>
-            <circle cx="50" cy="380" r="150" fill="#fff" fill-opacity=".08"/>
-            <g fill="none" stroke="#fff" stroke-opacity=".22">
-              <path d="M0 110h400M0 220h400M0 330h400M100 0v440M200 0v440M300 0v440"/>
+            <circle cx="340" cy="60" r="120" fill="#fff" fill-opacity=".1"/>
+            <g fill="none" stroke="#fff" stroke-opacity=".16">
+              <path d="M0 110h400M0 220h400M100 0v330M200 0v330M300 0v330"/>
             </g>
-            <use href="#boy-bust" x="48" y="92" width="304" height="330"/>
-            <g class="art-sparkle art-sparkle--white"><path d="M338 150l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/></g>
-            <g class="art-sparkle art-sparkle--white art-sparkle--s"><path d="M62 120l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>
+
+            <!-- wall shelf with books -->
+            <rect x="250" y="74" width="120" height="6" rx="3" fill="#fff" fill-opacity=".55"/>
+            <rect x="262" y="44" width="12" height="30" rx="2" fill="#fbbf24"/>
+            <rect x="276" y="50" width="10" height="24" rx="2" fill="#f8fafc"/>
+            <rect x="288" y="40" width="13" height="34" rx="2" fill="#34d399"/>
+            <rect x="306" y="48" width="9" height="26" rx="2" fill="#1e3a8a" transform="rotate(-12 310 74)"/>
+
+            <!-- monitor with code -->
+            <rect x="26" y="96" width="214" height="148" rx="12" fill="#0f172a"/>
+            <rect x="36" y="106" width="194" height="128" rx="6" fill="#1e293b"/>
+            <circle cx="48" cy="118" r="3.5" fill="#f87171"/><circle cx="60" cy="118" r="3.5" fill="#fbbf24"/><circle cx="72" cy="118" r="3.5" fill="#34d399"/>
+            <g stroke-linecap="round" stroke-width="7">
+              <path d="M50 140h34" stroke="#60a5fa"/><path d="M92 140h62" stroke="#fff" stroke-opacity=".35"/>
+              <path d="M64 158h46" stroke="#34d399"/><path d="M118 158h50" stroke="#fff" stroke-opacity=".35"/>
+              <path d="M64 176h28" stroke="#fbbf24"/><path d="M100 176h78" stroke="#fff" stroke-opacity=".35"/>
+              <path d="M50 194h56" stroke="#60a5fa"/>
+              <path d="M64 212h40" stroke="#fff" stroke-opacity=".35"/><path d="M112 212h24" stroke="#f472b6"/>
+            </g>
+            <rect x="114" y="244" width="38" height="44" fill="#0f172a"/>
+            <rect x="86" y="284" width="94" height="10" rx="5" fill="#0f172a"/>
+
+            <!-- Ilia, sitting behind the desk -->
+            <use href="#boy-bust" x="170" y="110" width="226" height="245"/>
+
+            <!-- desk -->
+            <rect x="0" y="322" width="400" height="16" fill="#f8fafc" fill-opacity=".95"/>
+            <rect x="0" y="338" width="400" height="102" fill="#1e3a8a" fill-opacity=".35"/>
+
+            <!-- mug with steam -->
+            <path d="M50 290h40v26a8 8 0 0 1-8 8H58a8 8 0 0 1-8-8z" fill="#f8fafc"/>
+            <path d="M90 298h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#f8fafc" stroke-width="5"/>
+            <path d="M62 282c-4-6 4-10 0-16M76 282c-4-6 4-10 0-16" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- plant -->
+            <path d="M136 296h36l-5 26h-26z" fill="#f59e0b"/>
+            <path d="M154 296c-14-10-16-26-8-36 6 10 10 22 8 36zM154 296c10-12 26-14 34-8-10 6-20 10-34 8zM154 296c-12-4-24-2-30 6 10 2 20 0 30-6z" fill="#22c55e"/>
+
+            <g class="art-sparkle art-sparkle--white"><path d="M352 150l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/></g>
+            <g class="art-sparkle art-sparkle--white art-sparkle--s"><path d="M236 30l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>
           </svg>
           <figcaption class="portrait__badge"><span class="portrait__dot" aria-hidden="true"></span>Open to opportunities</figcaption>
         </figure>

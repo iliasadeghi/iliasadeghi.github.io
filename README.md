@@ -45,6 +45,8 @@ Open `js/projects.js` and add an object to the `PROJECTS` array:
 2. Save and refresh. Cards, filter chips and the modal update on their own.
 3. To make a different project the "Featured" card, set its `featured` to `true` and the others to `false`. The featured card only spans two columns when that fills every row with no gaps (for example 5 or 8 projects on a wide screen); otherwise it keeps a normal size with the badge and an accent border.
 
+Filter chips are ordered Web, Desktop, Python, TypeScript first (edit `TAG_PRIORITY` in `js/main.js`), then by how many projects use each tag. On phones the list starts with the first 3 projects plus a "Show all" button (`PHONE_LIMIT` in `js/main.js`); larger screens always show every project. Card descriptions are cut to 3 lines; the popup shows the full text.
+
 If an image path is wrong, the card shows a coloured placeholder with the project's initial instead of a broken image.
 
 ## Add or edit reviews
@@ -61,7 +63,7 @@ The boy in the nav, hero, About and Contact sections is one inline SVG drawn onc
 
 - **Make it look like you:** change the character tokens at the top of `css/styles.css`: `--skin`, `--skin-shade`, `--hair`, `--hair-hi`, `--glasses`, `--shirt`, `--shirt-dark`. To remove the glasses, delete the `<!-- polygonal glasses -->` group in the sprite. Every copy updates at once.
 - **Use a real photo instead:** in the About section, replace the `<svg>` inside `<figure class="portrait">` with `<img src="assets/images/me.jpg" alt="Ilia Sadeghi" width="400" height="440">` (the CSS already crops it to fit). Do the same for the hero if you like.
-- **Floating cards in the hero** (code, neural net, badges): edit the text and shapes in the `<svg>` inside `.hero__art`. They stop moving for visitors who prefer reduced motion.
+- **The 3D hero scene** (code, neural net, badges, chip coin, orbit): each piece is its own layer inside `#hero-scene` in `index.html`, drawn in the same 560x520 coordinate space. Edit the text and shapes there. In `css/styles.css` each layer has a depth `--z` and a matching shrink `--k = 1 - z / 200`; keep that rule when you change a depth so the picture still lines up when it's still. `js/main.js` tilts the scene toward the mouse and sways it gently otherwise. Project cards, skill cards and the About portrait tilt in 3D under the mouse too. All of this switches off for visitors who prefer reduced motion.
 
 ## Replace the placeholders
 

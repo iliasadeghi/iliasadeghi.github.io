@@ -148,6 +148,9 @@
   var filtersBox = $('#filters');
   var emptyState = $('#empty-state');
   var statusEl = $('#filter-status');
+  var showMoreWrap = $('#show-more-wrap');
+  var showMoreBtn = $('#show-more');
+  var PHONE_LIMIT = 3;
   var clearBtn = $('#clear-filter');
   var cards = []; // { project, li }
 
@@ -236,10 +239,16 @@
     return !activeTag || (project.tags || []).indexOf(activeTag) !== -1;
   }
 
+  // Filter order: platforms first, then languages, then every other tag by how many projects use it.
+  var TAG_PRIORITY = ['Web', 'Desktop', 'Python', 'TypeScript'];
+
   function uniqueTags() {
-    var seen = {};
-    projects.forEach(function (p) { (p.tags || []).forEach(function (t) { seen[t] = true; }); });
-    return Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); });
+    var count = {};
+    projects.forEach(function (p) { (p.tags || []).forEach(function (t) { count[t] = (count[t] || 0) + 1; }); });
+    function rank(t) { var i = TAG_PRIORITY.indexOf(t); return i === -1 ? TAG_PRIORITY.length : i; }
+    return Object.keys(count).sort(function (a, b) {
+      return (rank(a) - rank(b)) || (count[b] - count[a]) || a.localeCompare(b);
+    });
   }
 
   function buildChips() {
@@ -279,9 +288,14 @@
       if (projectMatches(c.project)) {
         visible++;
         if (c.project.featured) featuredVisible = true;
+        c.li.classList.toggle('is-extra', visible > PHONE_LIMIT); // hidden on phones until "Show all"
         showCard(c.li);
-      } else { hideCard(c.li); }
+      } else { c.li.classList.remove('is-extra'); hideCard(c.li); }
     });
+
+    var collapsed = grid.classList.contains('is-collapsed');
+    showMoreWrap.hidden = !collapsed || visible <= PHONE_LIMIT;
+    showMoreBtn.textContent = 'Show all ' + visible + ' projects';
 
     // A wide featured card takes two cells. Only make it wide when that fills every row exactly.
     grid.classList.toggle('wide-2', featuredVisible && (visible + 1) % 2 === 0);
@@ -293,6 +307,14 @@
       ? 'No projects found'
       : 'Showing ' + visible + (visible === 1 ? ' project' : ' projects') + (tag ? ' tagged ' + tag : '');
   }
+
+  // Phones: show the first few projects, then a button for the rest (keeps the page short).
+  showMoreBtn.addEventListener('click', function () {
+    grid.classList.remove('is-collapsed');
+    showMoreWrap.hidden = true;
+    var next = grid.querySelector('li.is-extra:not([hidden]) .card__open');
+    if (next) next.focus({ preventScroll: true });
+  });
 
   buildChips();
   clearBtn.addEventListener('click', function () {
@@ -559,6 +581,118 @@
     }, { rootMargin: '-45% 0px -50% 0px' });
     sections.forEach(function (s) { navObs.observe(s); });
   }
+
+  /* ---------- 3D hero scene ----------
+   * The scene turns toward the mouse; with no mouse it sways gently on its own,
+   * and it tips back a little as you scroll past it. Runs only while the hero is on screen. */
+
+  var hero = $('.hero');
+  var heroArt = $('.hero__art');
+  var scene = $('#hero-scene');
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  if (hero && heroArt && scene) {
+    var tilt = { x: 0, y: 0 };            // current rotation (deg)
+    var aim = { x: 0, y: 0 };             // where the mouse wants it
+    var pointerInside = false;            // mouse over the hero: follow it; otherwise sway on its own
+    var heroVisible = true;
+    var sceneFrame = 0;
+
+    var renderScene = function (now) {
+      sceneFrame = 0;
+      if (reduceMotion.matches) { scene.style.transform = ''; return; }
+
+      var idle = !pointerInside;
+      var targetY = idle ? Math.sin(now / 2600) * 10 : aim.y;
+      var targetX = idle ? Math.sin(now / 3700) * 4 : aim.x;
+      var scrolled = Math.min(1, Math.max(0, window.scrollY / Math.max(1, hero.offsetHeight)));
+      targetX += scrolled * 14;
+
+      tilt.x += (targetX - tilt.x) * 0.07;
+      tilt.y += (targetY - tilt.y) * 0.07;
+      scene.style.transform = 'rotateX(' + tilt.x.toFixed(2) + 'deg) rotateY(' + tilt.y.toFixed(2) + 'deg)';
+
+      if (heroVisible && !document.hidden) sceneFrame = requestAnimationFrame(renderScene);
+    };
+    var startScene = function () {
+      if (!sceneFrame && heroVisible && !document.hidden && !reduceMotion.matches) {
+        sceneFrame = requestAnimationFrame(renderScene);
+      }
+    };
+
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var r = heroArt.getBoundingClientRect();
+      var dx = (e.clientX - (r.left + r.width / 2)) / (r.width * 0.9);
+      var dy = (e.clientY - (r.top + r.height / 2)) / (r.height * 0.9);
+      aim.y = Math.max(-1, Math.min(1, dx)) * 18;
+      aim.x = Math.max(-1, Math.min(1, dy)) * -12;
+      pointerInside = true;
+    });
+    hero.addEventListener('pointerleave', function () { pointerInside = false; });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        heroVisible = entries[0].isIntersecting;
+        startScene();
+      }).observe(hero);
+    }
+    document.addEventListener('visibilitychange', startScene);
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', function () {
+        if (reduceMotion.matches) scene.style.transform = ''; else startScene();
+      });
+    }
+    startScene();
+  }
+
+  /* ---------- 3D tilt on cards (mouse only) ---------- */
+
+  var TILT_MAX = { card: 7, 'skill-card': 6, portrait: 8 };
+  var tiltEl = null;
+  var tiltFrame = 0;
+  var tiltEvent = null;
+
+  function tiltKind(el) {
+    if (el.classList.contains('card')) return 'card';
+    if (el.classList.contains('skill-card')) return 'skill-card';
+    return 'portrait';
+  }
+  function resetTilt(el) {
+    el.classList.remove('is-tilting');
+    ['--rx', '--ry', '--gx', '--gy'].forEach(function (p) { el.style.removeProperty(p); });
+  }
+  function applyTilt() {
+    tiltFrame = 0;
+    if (!tiltEl || !tiltEvent) return;
+    var r = tiltEl.getBoundingClientRect();
+    var px = Math.max(0, Math.min(1, (tiltEvent.clientX - r.left) / r.width));
+    var py = Math.max(0, Math.min(1, (tiltEvent.clientY - r.top) / r.height));
+    var max = TILT_MAX[tiltKind(tiltEl)];
+    tiltEl.style.setProperty('--ry', ((px - 0.5) * 2 * max).toFixed(2) + 'deg');
+    tiltEl.style.setProperty('--rx', ((0.5 - py) * 2 * max).toFixed(2) + 'deg');
+    tiltEl.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+    tiltEl.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+  }
+
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' || !finePointer.matches || reduceMotion.matches) return;
+    var el = e.target.closest ? e.target.closest('.card, .skill-card, .portrait') : null;
+    if (el !== tiltEl) {
+      if (tiltEl) resetTilt(tiltEl);
+      tiltEl = el;
+      if (el) el.classList.add('is-tilting');
+    }
+    if (!el) return;
+    tiltEvent = e;
+    if (!tiltFrame) tiltFrame = requestAnimationFrame(applyTilt);
+  }, { passive: true });
+  document.addEventListener('pointerout', function (e) {
+    if (tiltEl && !(e.relatedTarget && tiltEl.contains(e.relatedTarget))) {
+      resetTilt(tiltEl);
+      tiltEl = null;
+    }
+  });
 
   /* ---------- scroll progress bar ---------- */
 

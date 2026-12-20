@@ -183,7 +183,8 @@ h1, h2, h3 {
 }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); }
-p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }      /* even line lengths in headings */
+p { margin: 0; text-wrap: pretty; }     /* no single word left alone on the last line */
 ul { margin: 0; padding: 0; list-style: none; }
 
 a { color: var(--color-accent); text-underline-offset: 3px; }
@@ -414,18 +415,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hero__layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--space-6); }
 }
 
+/* small label above the name: plain text with a short accent rule, so it doesn't read as a button */
 .eyebrow {
-  display: inline-block;
-  padding: 0.35rem 0.85rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-accent);
   font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+.eyebrow::before { content: ""; width: 1.75rem; height: 2px; border-radius: 2px; background: currentColor; }
 
 .hero h1 { font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
 .hero__role {
@@ -441,7 +442,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
 
 /* ---------- 6. SECTIONS ---------- */
-.section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.section { padding-block: clamp(3.25rem, 6vw, 4.75rem); }
 .section--alt { background: var(--color-bg-alt); border-block: 1px solid var(--color-border); }
 
 .section__head { display: grid; gap: var(--space-3); margin-bottom: var(--space-6); max-width: 40rem; }
@@ -449,6 +450,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- 7. FILTER CHIPS ---------- */
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }
+
+/* phones: one row of filters you can swipe sideways, running edge to edge, instead of three wrapped rows */
+@media (max-width: 639.98px) {
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 2px var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters .chip { flex: none; scroll-snap-align: start; }
+}
 
 .chip {
   min-height: var(--tap);
@@ -537,7 +554,34 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 .card__body { display: flex; flex-direction: column; flex: 1; gap: var(--space-3); padding: var(--space-5); }
-.card__desc { color: var(--color-muted); font-size: var(--fs-sm); }
+/* three lines on the card; the full write-up is in the popup */
+.card__desc {
+  color: var(--color-muted);
+  font-size: var(--fs-sm);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+@media (max-width: 639.98px) {
+  .card__media { aspect-ratio: 16 / 9; }
+}
+
+/* phones: first 3 projects, then a "Show all" button (bigger screens always show everything) */
+.show-more { display: none; }
+@media (max-width: 639.98px) {
+  .grid.is-collapsed > li.is-extra { display: none; }
+  .show-more:not([hidden]) { display: flex; justify-content: center; margin-top: var(--space-6); }
+}
+
+/* dark theme: tone down bright screenshots so they don't glare; full brightness on hover */
+:root[data-theme="dark"] .card__media img { filter: brightness(0.8) saturate(0.95); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .card__media img { filter: brightness(0.8) saturate(0.95); }
+}
+.card__media img { transition: transform var(--dur-slow) var(--ease), filter var(--dur-med) var(--ease); }
+:root .card:hover .card__media img, :root .card:focus-within .card__media img { filter: none; }
 
 /* The title button stretches over the whole card, so the entire card is one keyboard-focusable control */
 .card__open {
@@ -850,7 +894,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 /* ---------- 9c. EDUCATION ---------- */
-.education { display: grid; gap: var(--space-5); }
+/* phones: a smaller About picture, so the "About me" text starts on the first screen of the section */
+@media (max-width: 639.98px) {
+  .portrait { max-width: 16rem; }
+}
+
+.education { display: grid; gap: var(--space-5); align-items: start; } /* cards keep their own height: no empty band */
 
 .edu-card,
 .focus-card {
@@ -933,7 +982,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .edu-card, .focus-card { padding: var(--space-6); }
 }
 @media (min-width: 1024px) {
-  .education { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--space-6); align-items: stretch; }
+  .education { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--space-6); }
 }
 
 /* ---------- 10. CONTACT ---------- */
@@ -1057,11 +1106,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition-delay: 0s;
 }
 
+/* ---------- 13b. 3D TILT (mouse only, motion allowed) ----------
+ * js/main.js sets --rx / --ry (tilt) and --gx / --gy (glare position) while the pointer is over a card. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .skill-card { position: relative; }
+  .card:hover { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px); }
+  .skill-card:hover { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px); }
+  /* the portrait is also a scroll-reveal element, so these selectors out-rank .js .reveal.is-visible */
+  .js .portrait.reveal:hover { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .card.is-tilting, .skill-card.is-tilting { transition-duration: 120ms, var(--dur-med), var(--dur-med); } /* transform, shadow, border */
+  .js .portrait.reveal.is-tilting { transition-duration: var(--dur-slow), 120ms; }                    /* opacity, transform */
+
+  .card::before, .skill-card::before, .portrait::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), var(--glare), transparent 60%);
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease);
+  }
+  .card:hover::before, .skill-card:hover::before, .portrait:hover::before { opacity: 1; }
+}
+:root { --glare: rgba(255, 255, 255, 0.28); }
+:root[data-theme="dark"] { --glare: rgba(255, 255, 255, 0.08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glare: rgba(255, 255, 255, 0.08); } }
+
 /* ---------- 14. SCROLL REVEAL (only with JS + motion allowed) ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .js .reveal {
     opacity: 0;
-    transform: translateY(18px);
+    transform: perspective(1200px) translateY(26px) rotateX(10deg); /* tips up into place in 3D */
+    transform-origin: 50% 0%;
     transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
   }
   .js .reveal.is-visible { opacity: 1; transform: none; }
@@ -1100,9 +1178,91 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
 .progress span { display: block; width: 100%; height: 100%; background: var(--color-accent); transform: scaleX(0); transform-origin: left; }
 
-/* hero scene */
-.hero__art { width: 100%; max-width: 32rem; justify-self: center; }
-.hero__art svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* hero scene (3D)
+ * .hero__art is a size container, so depths in cqw scale with the illustration on every screen.
+ * Each .layer sits at depth --z and is shrunk by --k = 1 - z / 200 (the perspective is 200cqw),
+ * which cancels the perspective enlargement: at rest the scene looks like the original flat picture. */
+.hero__art {
+  position: relative;
+  width: 100%;
+  max-width: 32rem;
+  justify-self: center;
+  aspect-ratio: 560 / 520;
+  container-type: inline-size;
+}
+.hero__stage { position: absolute; inset: 0; perspective: 200cqw; }
+.scene { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  --z: 0cqw;
+  --k: 1;
+  transform: translateZ(var(--z)) scale(var(--k));
+}
+.layer--blob   { --z: -16cqw; --k: 1.08; }
+.layer--lid    { --z: 6cqw;   --k: 0.97; }
+.layer--base   { --z: 9cqw;   --k: 0.955; }
+.layer--net    { --z: 18cqw;  --k: 0.91; }
+.layer--coin   { --z: 20cqw;  --k: 0.9; transform-style: preserve-3d; }
+.layer--code   { --z: 22cqw;  --k: 0.89; }
+.layer--school { --z: 24cqw;  --k: 0.88; }
+.layer--python { --z: 26cqw;  --k: 0.87; }
+.layer--spark-b { --z: 28cqw; --k: 0.86; }
+.layer--spark-a { --z: 30cqw; --k: 0.85; }
+.layer--card { filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.16)); }
+
+/* orbit ring: centre (280, 330), radius 250 in the 560x520 art space */
+.orbit {
+  position: absolute;
+  left: 5.357%;
+  top: 15.385%;
+  width: 89.286%;
+  height: 96.154%;
+  border-radius: 50%;
+  border: 0.45cqw dashed color-mix(in srgb, var(--color-accent) 40%, transparent);
+  transform-style: preserve-3d;
+  transform: rotateX(74deg);
+  pointer-events: none;
+}
+.orbit__dot {
+  position: absolute;
+  width: 3.2cqw;
+  height: 3.2cqw;
+  margin: -1.6cqw 0 0 -1.6cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--dot, var(--color-accent)) 45%, color-mix(in srgb, var(--dot, var(--color-accent)) 70%, #000) 100%);
+  box-shadow: 0 0 2.4cqw color-mix(in srgb, var(--dot, var(--color-accent)) 55%, transparent);
+  transform: rotateX(-74deg); /* face the viewer, so the dots read as little spheres */
+}
+.orbit__dot--a { left: 50%; top: 0; }
+.orbit__dot--b { left: 93.3%; top: 75%; --dot: #22c55e; }
+.orbit__dot--c { left: 6.7%; top: 75%; --dot: #f59e0b; }
+
+/* spinning chip coin: centre (70, 392), radius 30 */
+.coin {
+  position: absolute;
+  left: 7.143%;
+  top: 69.615%;
+  width: 10.714%;
+  height: 11.538%;
+  transform-style: preserve-3d;
+}
+.coin__face, .coin__edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+}
+.coin__face { display: grid; place-items: center; background: var(--color-accent); box-shadow: inset 0 0 0 0.5cqw rgba(255, 255, 255, 0.18); }
+.coin__face svg { width: 100%; height: 100%; }
+.coin__face--front { transform: translateZ(1.2cqw); }
+.coin__face--back { transform: rotateY(180deg) translateZ(1.2cqw); background: #22c55e; }
+/* stacked discs give the coin a visible rim when it turns side-on */
+.coin__edge { backface-visibility: visible; background: color-mix(in srgb, var(--color-accent) 70%, #000); transform: translateZ(calc(var(--i) * 0.35cqw)); }
 
 .art-blob { fill: var(--color-accent-soft); }
 .art-ring { stroke: var(--color-border); stroke-width: 2; }
@@ -1121,7 +1281,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .art-chip { fill: var(--color-accent); }
 .art-sparkle { fill: #f59e0b; }
 .art-sparkle--white { fill: #fff; fill-opacity: 0.85; }
-.float { filter: drop-shadow(0 10px 18px rgba(28, 25, 23, 0.14)); }
 
 /* contact illustration */
 .contact__art { width: min(100%, 17rem); height: auto; margin-bottom: calc(var(--space-2) * -1); overflow: visible; }
@@ -1131,18 +1290,45 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (prefers-reduced-motion: no-preference) {
   .blink { animation: blink 5.5s infinite; }
-  .float { animation: floaty 6s ease-in-out infinite; }
-  .float--b { animation-duration: 7.5s; animation-delay: -2s; }
-  .float--c { animation-duration: 5.5s; animation-delay: -1s; }
-  .float--d { animation-duration: 6.8s; animation-delay: -3.5s; }
   .art-sparkle { transform-box: fill-box; transform-origin: center; animation: twinkle 3.2s ease-in-out infinite; }
   .art-sparkle--s { animation-delay: -1.4s; }
   .wave { animation: wave 3.4s ease-in-out infinite; }
   .hero__art { animation: art-in 700ms var(--ease) both; }
+
+  /* 3D hero: layers bob toward and away from the viewer at different speeds */
+  .layer--boy, .layer--card, .layer--coin, .layer--spark-a, .layer--spark-b { animation: bob3d 6s ease-in-out infinite; }
+  .layer--boy { --bob-y: -0.8cqw; --bob-z: 0.6cqw; animation-duration: 5s; }
+  .layer--code { animation-duration: 6.2s; }
+  .layer--net { animation-duration: 7.4s; animation-delay: -2s; }
+  .layer--python { animation-duration: 5.6s; animation-delay: -1s; }
+  .layer--school { animation-duration: 6.8s; animation-delay: -3.5s; }
+  .layer--coin { animation-duration: 7s; animation-delay: -2.5s; }
+  .layer--spark-a { animation-duration: 4.6s; }
+  .layer--spark-b { animation-duration: 5.2s; animation-delay: -1.8s; }
+  .coin { animation: coin-spin 7s linear infinite; }
+  .orbit { animation: orbit-spin 16s linear infinite; }
+  .orbit__dot { animation: orbit-counter 16s linear infinite; }
+  .art-laptop-logo { animation: logo-glow 3.4s ease-in-out infinite; }
+  .art-type { transform-box: fill-box; transform-origin: left center; animation: type-line 5s var(--ease) infinite; }
+  .art-type--2 { animation-delay: 0.25s; }
+  .art-type--3 { animation-delay: 0.5s; }
+  .art-type--4 { animation-delay: 0.75s; }
+  .art-net-nodes circle { animation: net-pulse 2.4s ease-in-out infinite; }
+  .art-net-nodes .net-l2 { animation-delay: 0.3s; }
+  .art-net-nodes .net-l3 { animation-delay: 0.6s; }
 }
 
 @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
-@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes bob3d {
+  0%, 100% { transform: translateZ(var(--z)) scale(var(--k)) translate3d(0, 0, 0); }
+  50% { transform: translateZ(var(--z)) scale(var(--k)) translate3d(0, var(--bob-y, -1.8cqw), var(--bob-z, 2cqw)); }
+}
+@keyframes coin-spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes orbit-spin { from { transform: rotateX(74deg) rotateZ(0deg); } to { transform: rotateX(74deg) rotateZ(360deg); } }
+@keyframes orbit-counter { from { transform: rotateZ(0deg) rotateX(-74deg); } to { transform: rotateZ(-360deg) rotateX(-74deg); } }
+@keyframes logo-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes type-line { 0% { transform: scaleX(0); } 18%, 82% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes net-pulse { 0%, 60%, 100% { opacity: 1; } 25% { opacity: 0.35; } }
 @keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(0.65) rotate(25deg); opacity: 0.6; } }
 @keyframes wave { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-3px); } }
 @keyframes art-in { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
